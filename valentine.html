@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentinee Khususs kamuu</title>
+    <!-- Tambahan Google Fonts dan SweetAlert2 -->
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net"></script>
+    <style>
+        :root {
+            --pink: #ff4d6d;
+            --soft-pink: #fff0f3;
+        }
+
+        body {
+            background-color: var(--soft-pink);
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Overlay Tombol Buka di Awal */
+        #start-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-open {
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            background: var(--pink);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 77, 109, 0.3);
+            transition: 0.3s;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .btn-open:hover { transform: scale(1.1); background: #ff758f; }
+
+        /* Struktur Buku */
+        .book-container {
+            width: 350px;
+            height: 500px;
+            perspective: 1500px;
+            display: none; /* Muncul setelah klik buka */
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s;
+        }
+
+        .page {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; left: 0;
+            background: white;
+            border-radius: 0 15px 15px 0;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.1);
+            transform-origin: left;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+            cursor: pointer;
+            border-left: 2px solid rgba(0,0,0,0.05);
+        }
+
+        .page.flipped { transform: rotateY(-180deg); }
+
+        .page-content {
+            backface-visibility: hidden;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo {
+            width: 90%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 4px solid var(--soft-pink);
+        }
+
+        h2 { font-family: 'Dancing Script', cursive; color: var(--pink); margin-bottom: 10px; }
+        p { font-size: 0.9rem; color: #555; line-height: 1.5; font-style: italic; }
+
+        .last-page h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            color: var(--pink);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-overlay">
+        <button class="btn-open" onclick="startApp()">Bukaa Yaa Sayangkuuu</button>
+    </div>
+
+    <audio id="mySong" loop>
+        <source src="kita.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="book-container" id="mainBook">
+        <div class="book" id="bookElement">
+            <!-- Halaman akan diisi oleh JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const dataBucin = [
+            { foto: "1.jpg", kata: "Sejak ada kamu, duniaku jadi lebih berwarna." },
+            { foto: "7.jpg", kata: "Makasih ya udah sabar sama segala tingkahku." },
+            { foto: "2.jpg", kata: "Kamu itu seperti kopi, pahitnya kangen tapi bikin nagih." },
+            { foto: "10.jpg", kata: "Gak perlu Valentine buat romantis, tiap hari pun aku sayang kamu." },
+            { foto: "5.jpg", kata: "Rumah bukan tempat, rumah itu kamu." },
+            { foto: "3.jpg", kata: "Kamu adalah notifikasi favorit di HP-ku." },
+            { foto: "8.jpg", kata: "Cintaku ke kamu itu kayak lingkaran, gak ada ujungnya." },
+            { foto: "9.jpg", kata: "Semoga kita terus barengan sampai rambut kita memutih." },
+            { foto: "4.jpg", kata: "Kamu adalah jawaban dari doa-doa panjangku." },
+            { foto: "6.jpg", kata: "Bahagiaku itu sederhana, cukup liat kamu sehat selalu." }
+        ];
+
+        function startApp() {
+            document.getElementById('start-overlay').style.display = 'none';
+            document.getElementById('mainBook').style.display = 'block';
+            document.getElementById('mySong').play();
+            
+            Swal.fire({
+                title: 'Hai Sayang!',
+                text: 'Silahkan klik setiap lembar bukunya ya...',
+                icon: 'success',
+                confirmButtonColor: '#ff4d6d'
+            });
+        }
+
+        const book = document.getElementById('bookElement');
+
+        // Buat Halaman Secara Dinamis
+        dataBucin.forEach((item, index) => {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.style.zIndex = 10 - index;
+            page.innerHTML = `
+                <div class="page-content">
+                    <h2>Page ${index + 1}</h2>
+                    <img src="${item.foto}" class="photo" alt="Moment ${index + 1}">
+                    <p>"${item.kata}"</p>
+                </div>
+            `;
+            
+            page.onclick = function() {
+                this.classList.toggle('flipped');
+            };
+            book.appendChild(page);
+        });
+
+        // Halaman Terakhir (I Love You)
+        const lastPage = document.createElement('div');
+        lastPage.className = 'page last-page';
+        lastPage.style.zIndex = 0;
+        lastPage.innerHTML = `
+            <div class="page-content">
+                <h1>I Love You More❤️</h1>
+                <p>Semogaa akuu bisaa selaluu samaa kamuu yaa sayangg</p>
+            </div>
+        `;
+        book.appendChild(lastPage);
+
+    </script>
+</body>
+</html>
